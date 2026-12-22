@@ -5,6 +5,7 @@
 - 커튼이 열리며 공연 시작, 16박마다 꽃가루
 - 춤 바꾸기, 각자 막춤, 센터 뽑기(조명이 훑다가 한 명이 앞으로 나와 머리 두 배로 솔로), 피날레 포즈
 - 젤리처럼 출렁이는 머리, 고깔모자/왕관/아프로/선글라스 소품, 발밑 이름표
+- 생일 축하: 문구를 입력하고 빵빠레를 누르면 팡파르와 꽃가루와 함께 현수막이 펼쳐짐 (영상에도 들어감)
 - 10초 영상 저장 (배경, 이름표, 음악 포함). 휴대폰에서는 바로 공유 가능
 - 휴대폰 세로 화면에서는 4명 이상이면 뒷줄이 계단 위에 서는 두 줄 배치
 사진은 브라우저 안에서만 처리되고 어디에도 올라가지 않습니다.
@@ -27,7 +28,8 @@ npm run dev
 | 제목, 안내 문구, 셔츠 색 | `components/DanceApp.tsx` |
 | 얼굴 넣는 화면, 머리통 색 견본 | `components/FaceSetup.tsx` (`HEAD_COLORS`), `components/Cropper.tsx` |
 | 소품 종류와 모양 | `components/DanceStage3D.tsx` (`ACCESSORIES`, `accessory()`) |
-| 버튼, 센터 뽑기, 피날레, 영상 저장 | `components/DanceApp.tsx` |
+| 버튼, 센터 뽑기, 피날레, 영상 저장, 생일 축하 기본 문구 | `components/DanceApp.tsx` |
+| 빵빠레 소리 | `lib/music.ts` (`fanfare()`) |
 | 화면 색, 글꼴 | `app/globals.css` |
 | 무대 배경 이미지 | `public/stage.jpg` |
 | 음악과 박자 | `lib/music.ts` |
@@ -36,7 +38,7 @@ npm run dev
 ## 음악
 
 `public/music/dance.mp3` 를 반복 재생합니다. 지금 곡은 rosegarden13의
-"Soda Pop (Saja Girls version)"에서 마지막 후렴 16마디(126 BPM, 30.5초)를 첫 박에 맞춰 잘라 낸 것입니다.
+"Soda Pop (Saja Girls version)"의 1분 3초부터 16마디(126 BPM, 30.5초)를 첫 박에 맞춰 잘라 낸 것입니다.
 원곡이 있는 노래의 커버라서, 사이트를 누구나 볼 수 있게 공개하기 전에 사용해도 되는지 꼭 확인하세요.
 
 곡을 바꾸려면 파일을 같은 이름으로 바꿔 넣고, `lib/music.ts` 의 `BPM`(곡 빠르기)과

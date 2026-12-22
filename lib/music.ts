@@ -7,7 +7,7 @@
 export const BPM = 126;
 export const BEAT = 60 / BPM;
 // dance.mp3 에서 첫 박이 나오는 시간(초). 춤의 첫 동작을 여기에 맞춥니다.
-// 지금 곡은 하이라이트 16마디(64박)를 첫 박에 맞춰 잘라 둔 것이라 0초입니다.
+// 지금 곡은 원곡 1분 3초부터 16마디(64박)를 첫 박에 맞춰 잘라 둔 것이라 0초입니다.
 export const TRACK_FIRST_BEAT = 0;
 // 곡 한 바퀴가 몇 박인지 (반복될 때 춤 박자를 이어 붙이는 데 씁니다)
 export const TRACK_BEATS = 64;
@@ -19,6 +19,7 @@ export class Music {
   private source: MediaElementAudioSourceNode | null = null;
   private ctx: AudioContext | null = null;
   private bus: GainNode | null = null; // 모든 소리가 모이는 곳
+  private musicGain: GainNode | null = null; // 노래만 (빵빠레 때 잠깐 줄이기)
   private speaker: GainNode | null = null; // 소리 끄기는 여기서
   private recordOut: MediaStreamAudioDestinationNode | null = null;
   private timer: number | null = null;
@@ -36,6 +37,8 @@ export class Music {
       (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new Ctx();
     this.bus = ctx.createGain();
+    this.musicGain = ctx.createGain();
+    this.musicGain.connect(this.bus);
     this.speaker = ctx.createGain();
     this.speaker.gain.value = this.muted ? 0 : 1;
     this.bus.connect(this.speaker).connect(ctx.destination);
@@ -58,7 +61,7 @@ export class Music {
           this.audio = new Audio(TRACK);
           this.audio.loop = true;
           this.source = ctx.createMediaElementSource(this.audio);
-          this.source.connect(this.bus!);
+          this.source.connect(this.musicGain!);
         }
         this.audio.currentTime = 0;
         this.loops = 0;
@@ -112,6 +115,73 @@ export class Music {
     if (now + 1 < this.lastTime) this.loops++; // 처음으로 되감겼다 = 한 바퀴 돌았다
     this.lastTime = now;
     return this.loops * TRACK_BEATS + (now - TRACK_FIRST_BEAT) / BEAT;
+  }
+
+  // 빵빠레! 금관악기 느낌의 "빠바바 빰~" 과 드럼 롤. 그동안 노래는 잠깐 작게.
+  fanfare() {
+    const ctx = this.ensureCtx();
+    void ctx.resume();
+    const t0 = ctx.currentTime + 0.05;
+    const mg = this.musicGain!.gain;
+    mg.cancelScheduledValues(t0);
+    mg.setValueAtTime(mg.value, t0);
+    mg.linearRampToValueAtTime(0.25, t0 + 0.08);
+    mg.setValueAtTime(0.25, t0 + 2.1);
+    mg.linearRampToValueAtTime(1, t0 + 2.8);
+
+    // 드럼 롤
+    for (let i = 0; i < 16; i++) this.noiseTo(this.bus!, t0 + i * 0.04, 0.05, 0.12 + i * 0.012, 900);
+    // 빠 바 바 빰~ (솔 솔 솔 도~ 위에 화음)
+    const notes: [number, number, number][] = [
+      [0.7, 0.14, 67],
+      [0.86, 0.14, 67],
+      [1.02, 0.14, 67],
+      [1.18, 1.1, 72],
+    ];
+    for (const [at, dur, midi] of notes) {
+      for (const add of [0, 4, 7]) this.brass(t0 + at, dur, midi + add, add ? 0.06 : 0.11);
+    }
+    this.noiseTo(this.bus!, t0 + 1.18, 0.6, 0.3, 3000); // 심벌 쨍
+  }
+
+  private brass(t: number, dur: number, midi: number, vol: number) {
+    const ctx = this.ctx!;
+    const f = 440 * Math.pow(2, (midi - 69) / 12);
+    const osc = ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(f * 0.98, t);
+    osc.frequency.linearRampToValueAtTime(f, t + 0.04);
+    const lp = ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(900, t);
+    lp.frequency.linearRampToValueAtTime(3200, t + 0.06);
+    lp.frequency.linearRampToValueAtTime(1800, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.03);
+    g.gain.setValueAtTime(vol, t + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.12);
+    osc.connect(lp).connect(g).connect(this.bus!);
+    osc.start(t);
+    osc.stop(t + dur + 0.15);
+  }
+
+  private noiseTo(dest: AudioNode, t: number, dur: number, vol: number, hp: number) {
+    const ctx = this.ctx!;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "highpass";
+    filter.frequency.value = hp;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(filter).connect(g).connect(dest);
+    src.start(t);
   }
 
   // 영상 녹화에 섞을 소리 (소리 끄기를 눌러도 녹화에는 들어갑니다)
@@ -170,7 +240,7 @@ export class Music {
     if (wobble) osc.frequency.linearRampToValueAtTime(f * 1.03, t + dur);
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(g).connect(this.bus!);
+    osc.connect(g).connect(this.musicGain!);
     osc.start(t);
     osc.stop(t + dur + 0.02);
   }
@@ -183,7 +253,7 @@ export class Music {
     osc.frequency.exponentialRampToValueAtTime(40, t + 0.12);
     g.gain.setValueAtTime(0.9, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-    osc.connect(g).connect(this.bus!);
+    osc.connect(g).connect(this.musicGain!);
     osc.start(t);
     osc.stop(t + 0.16);
   }
@@ -202,7 +272,7 @@ export class Music {
     const g = ctx.createGain();
     g.gain.setValueAtTime(vol, t);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    src.connect(filter).connect(g).connect(this.bus!);
+    src.connect(filter).connect(g).connect(this.musicGain!);
     src.start(t);
   }
 

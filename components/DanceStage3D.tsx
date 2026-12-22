@@ -44,6 +44,7 @@ type Props = {
   finale?: boolean; // 피날레 포즈
   highlightId?: string | null; // 이름표를 강조할 친구 (센터 발표 후)
   clock?: () => number | null; // 음악의 실제 박 위치 (없으면 시계로 계산)
+  banner?: { text: string; id: number } | null; // 생일 축하 문구 (영상에도 들어갑니다)
   apiRef?: MutableRefObject<StageAPI | null>;
 };
 
@@ -66,8 +67,8 @@ const snap = (b: number) => Math.floor(b) + ease(Math.min(1, (b % 1) * 4)); // �
 const mix = (a: number, b: number, f: number) => a + (b - a) * f;
 const TAU = Math.PI * 2;
 
-// 세로 화면에서 4명 이상이면 두 줄로 세웁니다. 뒷줄은 계단(RISER) 위에 서고, 앞줄과 엇갈려서 얼굴이 다 보이게.
-const RISER = 1.25; // 뒷줄 계단 높이
+// 세로 화면에서 4명 이상이면 두 줄로 세웁니다. 뒷줄은 나무 상자(RISER) 위에 서고, 앞줄과 엇갈려서 얼굴이 다 보이게.
+const RISER = 2.5; // 뒷줄이 밟고 올라선 나무 상자 높이
 const BACK_Z = -1.9;
 function layout(n: number, portrait: boolean) {
   if (!portrait || n <= 3) {
@@ -106,6 +107,7 @@ export default function DanceStage3D({
   finale = false,
   highlightId = null,
   clock,
+  banner = null,
   apiRef,
 }: Props) {
   const mount = useRef<HTMLDivElement>(null);
@@ -115,6 +117,8 @@ export default function DanceStage3D({
   const finaleRef = useRef<number | null>(null);
   const clockRef = useRef(clock);
   clockRef.current = clock;
+  const bannerRef = useRef(banner);
+  bannerRef.current = banner;
   const [noWebGL, setNoWebGL] = useState(false);
   const [portrait, setPortrait] = useState(false);
 
@@ -237,16 +241,43 @@ export default function DanceStage3D({
 
     const disposables: { dispose: () => void }[] = [renderer, poolMat, pool.geometry, floor.geometry, floorMat];
 
-    // 뒷줄용 나무 계단
+    // 뒷줄 친구마다 밟고 올라설 나무 상자
     if (hasRiser) {
-      const riserGeo = new THREE.BoxGeometry(rowHalf * 2 + 2.4, RISER, 1.7);
-      const riserMat = new THREE.MeshStandardMaterial({ color: "#7a4a2a", roughness: 0.7 });
-      const riser = new THREE.Mesh(riserGeo, riserMat);
-      riser.position.set(0, RISER / 2, BACK_Z);
-      riser.castShadow = true;
-      riser.receiveShadow = true;
-      scene.add(riser);
-      disposables.push(riserGeo, riserMat);
+      // 상자 무늬(나무판자)를 캔버스로 그려서 입힙니다
+      const tex = document.createElement("canvas");
+      tex.width = tex.height = 256;
+      const g = tex.getContext("2d")!;
+      g.fillStyle = "#b07a45";
+      g.fillRect(0, 0, 256, 256);
+      g.strokeStyle = "#6e4523";
+      g.lineWidth = 6;
+      for (let y = 64; y < 256; y += 64) {
+        g.beginPath();
+        g.moveTo(0, y);
+        g.lineTo(256, y);
+        g.stroke();
+      }
+      g.lineWidth = 22;
+      g.strokeRect(11, 11, 234, 234); // 테두리
+      g.beginPath();
+      g.moveTo(16, 16);
+      g.lineTo(240, 240); // 대각선 버팀목
+      g.stroke();
+      const crateTex = new THREE.CanvasTexture(tex);
+      crateTex.colorSpace = THREE.SRGBColorSpace;
+      const crateMat = new THREE.MeshStandardMaterial({ map: crateTex, roughness: 0.8 });
+      const crateGeo = new THREE.BoxGeometry(1.7, RISER, 1.7);
+      disposables.push(crateTex, crateMat, crateGeo);
+      spots
+        .filter((sp) => sp.y > 0)
+        .forEach((sp, i) => {
+          const crate = new THREE.Mesh(crateGeo, crateMat);
+          crate.position.set(sp.x, RISER / 2, sp.z);
+          crate.rotation.y = (i % 2 ? 1 : -1) * 0.12; // 살짝 삐뚤게
+          crate.castShadow = true;
+          crate.receiveShadow = true;
+          scene.add(crate);
+        });
     }
 
     // ---------- 장난감 플라스틱 재질 ----------
@@ -610,6 +641,7 @@ export default function DanceStage3D({
     }
 
     // ---------- 영상 녹화: 배경 + 3D + 이름표를 한 캔버스에 합칩니다 ----------
+    let bannerStart = 0; // 현수막이 펼쳐지기 시작한 시각
     const stageImg = new Image();
     stageImg.src = "/stage.jpg";
     let rec: { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null = null;
@@ -650,6 +682,68 @@ export default function DanceStage3D({
         ctx.fillStyle = "#000000";
         ctx.fillText(d.name, x * k, y * k + 4 * k);
       });
+      // 생일 축하 현수막 (화면과 같은 타이밍으로 펼쳐집니다)
+      const bn = bannerRef.current;
+      if (bn) {
+        const el2 = (performance.now() - bannerStart) / 1000 - 0.6;
+        const x = Math.min(1, Math.max(0, el2 / 0.9));
+        const open = 1 - Math.pow(1 - x, 3); // 빠르게 펼치다가 천천히 멈추기
+        let size = Math.round(Math.min(W, H) * 0.085);
+        ctx.font = `400 ${size}px "Black Han Sans", sans-serif`;
+        while (ctx.measureText(bn.text).width + size * 3 > W * 0.9 && size > 12) {
+          size -= 2;
+          ctx.font = `400 ${size}px "Black Han Sans", sans-serif`;
+        }
+        const pw = ctx.measureText(bn.text).width + size * 3; // 다 펼친 폭
+        const ph = size * 1.64;
+        const cy = H * 0.09 + ph / 2 + size * 0.32;
+        const half = (pw / 2) * open;
+        ctx.save();
+        ctx.translate(W / 2, cy);
+        ctx.rotate(Math.sin(performance.now() / 380) * 0.025);
+        if (half > 1) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(-half, -ph / 2, half * 2, ph + 8 * k);
+          ctx.clip();
+          ctx.fillStyle = "rgba(0,0,0,0.35)";
+          ctx.fillRect(-pw / 2, -ph / 2 + 6 * k, pw, ph);
+          const grad = ctx.createLinearGradient(0, -ph / 2, 0, ph / 2);
+          grad.addColorStop(0, "#f2262a");
+          grad.addColorStop(1, "#d81418");
+          ctx.fillStyle = grad;
+          ctx.fillRect(-pw / 2, -ph / 2, pw, ph);
+          ctx.fillStyle = "#ffcc4d";
+          ctx.fillRect(-pw / 2, -ph / 2 + size * 0.22, pw, 2 * k);
+          ctx.fillRect(-pw / 2, ph / 2 - size * 0.22 - 2 * k, pw, 2 * k);
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = Math.max(3, size * 0.1);
+          ctx.strokeStyle = "#6b0000";
+          ctx.strokeText(bn.text, 0, size * 0.04);
+          ctx.fillStyle = "#fff3c4";
+          ctx.fillText(bn.text, 0, size * 0.04);
+          ctx.restore();
+        }
+        // 양쪽 막대와 금색 손잡이
+        const rw = size * 0.5;
+        const rh = ph + size * 0.64;
+        for (const side of [-1, 1]) {
+          const rx = side * half - rw / 2;
+          const rg = ctx.createLinearGradient(rx, 0, rx + rw, 0);
+          rg.addColorStop(0, "#8c0a0d");
+          rg.addColorStop(0.4, "#e8262b");
+          rg.addColorStop(0.55, "#ff6b6b");
+          rg.addColorStop(1, "#b31014");
+          ctx.fillStyle = rg;
+          ctx.fillRect(rx, -rh / 2, rw, rh);
+          ctx.fillStyle = "#ffb02e";
+          ctx.fillRect(rx + rw * 0.3, -rh / 2 - size * 0.26, rw * 0.4, size * 0.28);
+          ctx.fillRect(rx + rw * 0.3, rh / 2 - size * 0.02, rw * 0.4, size * 0.28);
+        }
+        ctx.restore();
+      }
       // 워터마크
       ctx.font = `400 ${Math.round(22 * k)}px "Black Han Sans", sans-serif`;
       ctx.textAlign = "left";
@@ -729,6 +823,7 @@ export default function DanceStage3D({
     let lastBurstBeat = 0;
     let lastFinale: number | null = null;
     let revealed: string | null = null;
+    let lastBanner = 0;
     const firstBurst = window.setTimeout(burst, 1300); // 커튼이 열릴 때 한 번 펑
 
     function render(now: number) {
@@ -783,6 +878,14 @@ export default function DanceStage3D({
       pin.target.position.set(pinX, 0, pinZ);
       pool.position.set(pinX, 0.01, pinZ);
       poolMat.opacity = mix(poolMat.opacity, pinOn * 0.28, Math.min(1, dt * 8));
+
+      // 생일 축하: 빵빠레 순간에 꽃가루 세 번 연속 펑펑펑
+      const bn = bannerRef.current;
+      if (bn && bn.id !== lastBanner) {
+        lastBanner = bn.id;
+        bannerStart = performance.now();
+        [700, 1150, 1600].forEach((ms) => window.setTimeout(burst, ms));
+      }
 
       // 피날레
       const fin = finaleRef.current;

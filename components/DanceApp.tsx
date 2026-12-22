@@ -29,6 +29,9 @@ export default function DanceApp() {
   const [recLeft, setRecLeft] = useState<number | null>(null); // 녹화 남은 초
   const [video, setVideo] = useState<Video | null>(null);
   const [message, setMessage] = useState("");
+  const [bdayOpen, setBdayOpen] = useState(false); // 생일 축하 입력칸 열림
+  const [bdayText, setBdayText] = useState("옥이오빠 생일 축하 ㅋㅋ");
+  const [banner, setBanner] = useState<{ text: string; id: number } | null>(null);
 
   const music = useRef<Music | null>(null);
   const stage = useRef<StageAPI | null>(null);
@@ -75,6 +78,7 @@ export default function DanceApp() {
     setHighlightId(null);
     setFinale(false);
     setMessage("");
+    setBanner(null);
     setShow((s) => s + 1);
     setScreen("dance");
   }
@@ -115,6 +119,14 @@ export default function DanceApp() {
     setCenterId(null);
     setHighlightId(null);
     music.current?.fadeOut(3);
+  }
+
+  // 빵빠레와 함께 축하 문구 띄우기
+  function celebrate(e: React.FormEvent) {
+    e.preventDefault();
+    const text = bdayText.trim() || "생일 축하해!";
+    setBanner({ text, id: Date.now() });
+    music.current?.fanfare();
   }
 
   function toggleMute() {
@@ -196,6 +208,7 @@ export default function DanceApp() {
               centerId={centerId}
               highlightId={highlightId}
               clock={beatClock}
+              banner={banner}
               finale={finale}
               apiRef={stage}
             />
@@ -203,6 +216,15 @@ export default function DanceApp() {
               <span className="curtain-l" />
               <span className="curtain-r" />
             </div>
+            {banner && (
+              <div key={banner.id} className="bday-banner" role="status">
+                <div className="scroll">
+                  <span className="scroll-paper">{banner.text}</span>
+                  <span className="roller roller-l" aria-hidden="true" />
+                  <span className="roller roller-r" aria-hidden="true" />
+                </div>
+              </div>
+            )}
             {recording && (
               <p className="rec-badge" role="status">
                 <span className="rec-dot" aria-hidden="true" /> 녹화 중 {recLeft}초
@@ -230,6 +252,9 @@ export default function DanceApp() {
                     {together ? "각자 막춤" : "다 같이 맞춰 추기"}
                   </button>
                 )}
+                <button type="button" className="btn bday" onClick={() => setBdayOpen((o) => !o)} aria-expanded={bdayOpen}>
+                  생일 축하
+                </button>
                 <button type="button" className="btn" onClick={doFinale}>
                   피날레
                 </button>
@@ -245,6 +270,28 @@ export default function DanceApp() {
               친구 바꾸러 가기
             </button>
           </div>
+          {bdayOpen && (
+            <form className="bday-form" onSubmit={celebrate}>
+              <label htmlFor="bday-text">축하 문구</label>
+              <div className="bday-row">
+                <input
+                  id="bday-text"
+                  value={bdayText}
+                  maxLength={30}
+                  onChange={(e) => setBdayText(e.target.value)}
+                  placeholder="예: 옥이오빠 생일 축하 ㅋㅋ"
+                />
+                <button type="submit" className="btn big">
+                  빵빠레!
+                </button>
+              </div>
+              {banner && (
+                <button type="button" className="text-link" onClick={() => setBanner(null)}>
+                  문구 내리기
+                </button>
+              )}
+            </form>
+          )}
           {message && (
             <p className="error light" role="alert">
               {message}
