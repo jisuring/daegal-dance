@@ -30,7 +30,7 @@ export default function DanceApp() {
   const [video, setVideo] = useState<Video | null>(null);
   const [message, setMessage] = useState("");
   const [bdayOpen, setBdayOpen] = useState(false); // 생일 축하 입력칸 열림
-  const [bdayText, setBdayText] = useState("옥이오빠 생일 축하 ㅋㅋ");
+  const [bdayText, setBdayText] = useState("축하 축하 매우 축하");
   const [banner, setBanner] = useState<{ text: string; id: number } | null>(null);
 
   const music = useRef<Music | null>(null);
@@ -279,7 +279,7 @@ export default function DanceApp() {
                   value={bdayText}
                   maxLength={30}
                   onChange={(e) => setBdayText(e.target.value)}
-                  placeholder="예: 옥이오빠 생일 축하 ㅋㅋ"
+                  placeholder="예: 축하 축하 매우 축하"
                 />
                 <button type="submit" className="btn big">
                   빵빠레!
