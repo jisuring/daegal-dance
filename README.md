@@ -1,6 +1,12 @@
 # 대갈장군 단체 댄스
 
-친구 얼굴을 최대 6명까지 넣고 머리통 색을 고르면, 모두 3D 대갈장군이 되어 무대에 한 줄로 서서 음악에 맞춰 춤춥니다.
+친구 얼굴을 최대 6명까지 넣고 머리통 색과 소품을 고르면, 모두 3D 대갈장군이 되어 무대에서 음악에 맞춰 춤춥니다.
+
+- 커튼이 열리며 공연 시작, 16박마다 꽃가루
+- 춤 바꾸기, 각자 막춤, 센터 뽑기(조명이 훑다가 한 명이 앞으로 나와 머리 두 배로 솔로), 피날레 포즈
+- 젤리처럼 출렁이는 머리, 고깔모자/왕관/아프로/선글라스 소품, 발밑 이름표
+- 10초 영상 저장 (배경, 이름표, 음악 포함). 휴대폰에서는 바로 공유 가능
+- 휴대폰 세로 화면에서는 4명 이상이면 뒷줄이 계단 위에 서는 두 줄 배치
 사진은 브라우저 안에서만 처리되고 어디에도 올라가지 않습니다.
 
 ## 실행하기
@@ -20,6 +26,8 @@ npm run dev
 | 3D 캐릭터 모양, 춤 동작, 카메라 | `components/DanceStage3D.tsx` (춤은 `dance()` 안) |
 | 제목, 안내 문구, 셔츠 색 | `components/DanceApp.tsx` |
 | 얼굴 넣는 화면, 머리통 색 견본 | `components/FaceSetup.tsx` (`HEAD_COLORS`), `components/Cropper.tsx` |
+| 소품 종류와 모양 | `components/DanceStage3D.tsx` (`ACCESSORIES`, `accessory()`) |
+| 버튼, 센터 뽑기, 피날레, 영상 저장 | `components/DanceApp.tsx` |
 | 화면 색, 글꼴 | `app/globals.css` |
 | 무대 배경 이미지 | `public/stage.jpg` |
 | 음악과 박자 | `lib/music.ts` |
@@ -27,11 +35,12 @@ npm run dev
 
 ## 음악
 
-`public/music/dance.mp3` 를 반복 재생합니다. 지금 곡은 Pixabay의
-"Bollywood Funny Music" (ribhavagrawal)입니다. Pixabay 라이선스로 무료로 쓸 수 있습니다.
+`public/music/dance.mp3` 를 반복 재생합니다. 지금 곡은 rosegarden13의
+"Soda Pop (Saja Girls version)"에서 마지막 후렴 16마디(126 BPM, 30.5초)를 첫 박에 맞춰 잘라 낸 것입니다.
+원곡이 있는 노래의 커버라서, 사이트를 누구나 볼 수 있게 공개하기 전에 사용해도 되는지 꼭 확인하세요.
 
 곡을 바꾸려면 파일을 같은 이름으로 바꿔 넣고, `lib/music.ts` 의 `BPM`(곡 빠르기)과
-`TRACK_FIRST_BEAT`(첫 박이 나오는 초)를 새 곡에 맞게 고쳐 주세요. 그래야 춤이 박자에 맞습니다.
+`TRACK_FIRST_BEAT`(첫 박이 나오는 초), `TRACK_BEATS`(한 바퀴의 박 수)를 새 곡에 맞게 고쳐 주세요. 그래야 춤이 박자에 맞습니다.
 mp3 파일이 없으면 직접 만든 8비트 리듬이 대신 나옵니다.
 
 ## 친구 사진

@@ -3,8 +3,16 @@
 import { useRef, useState } from "react";
 import Cropper from "./Cropper";
 import { makeSampleFaces } from "@/lib/sampleFaces";
+import { ACCESSORIES, type Accessory } from "./DanceStage3D";
 
-export type Friend = { id: string; name: string; face: string; raw: string; headColor: string };
+export type Friend = {
+  id: string;
+  name: string;
+  face: string;
+  raw: string;
+  headColor: string;
+  accessory: Accessory;
+};
 
 // 머리통 색 견본. 맨 앞이 기본값(살색)입니다.
 export const HEAD_COLORS = [
@@ -61,6 +69,7 @@ export default function FaceSetup({ friends, setFriends, onNext }: Props) {
           face,
           raw: cropping.raw,
           headColor: HEAD_COLORS[0].value,
+          accessory: "none",
         },
       ]);
     }
@@ -77,12 +86,16 @@ export default function FaceSetup({ friends, setFriends, onNext }: Props) {
         face,
         raw: face,
         headColor: HEAD_COLORS[i % HEAD_COLORS.length].value,
+        accessory: ACCESSORIES[i % ACCESSORIES.length].id,
       })),
     );
   }
 
   function setColor(id: string, headColor: string) {
     setFriends(friends.map((x) => (x.id === id ? { ...x, headColor } : x)));
+  }
+  function setAccessory(id: string, accessory: Accessory) {
+    setFriends(friends.map((x) => (x.id === id ? { ...x, accessory } : x)));
   }
 
   const slots = Array.from({ length: MAX_FRIENDS }, (_, i) => friends[i]);
@@ -129,6 +142,16 @@ export default function FaceSetup({ friends, setFriends, onNext }: Props) {
                   <input type="color" value={f.headColor} onChange={(e) => setColor(f.id, e.target.value)} />
                 </label>
               </fieldset>
+              <label className="slot-acc">
+                <span>소품</span>
+                <select value={f.accessory} onChange={(e) => setAccessory(f.id, e.target.value as Accessory)}>
+                  {ACCESSORIES.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <div className="slot-actions">
                 <button type="button" onClick={() => setCropping({ raw: f.raw, id: f.id })}>
                   다시 자르기
