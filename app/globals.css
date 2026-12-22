@@ -1,0 +1,805 @@
+/* ---------- 색과 글꼴 ----------
+   B급 파티 느낌: 시끄러운 색, 두꺼운 검은 테두리, 딱딱한 그림자 */
+:root {
+  --blue: #2b2fd9;   /* 바탕 */
+  --banana: #ffe14a; /* 강조, 버튼 */
+  --pink: #ff5fa8;
+  --white: #ffffff;
+  --ink: #000000;    /* 테두리와 글자 */
+  --skin: #f6c9a0;   /* 손 색 */
+
+  --display: "Black Han Sans", "Pretendard Variable", sans-serif;
+  --text: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo",
+    "Noto Sans KR", sans-serif;
+
+  --line: 4px solid var(--ink);
+  --pop: 6px 6px 0 var(--ink);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background-color: var(--blue);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 28px,
+    rgba(255, 255, 255, 0.06) 28px 56px
+  );
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 17px;
+  line-height: 1.6;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 4px solid var(--banana);
+  outline-offset: 3px;
+}
+
+.app {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 56px) clamp(16px, 4vw, 32px) 80px;
+}
+
+/* ---------- 제목: 이 사이트에서 제일 시끄러운 부분 ---------- */
+.title {
+  text-align: center;
+  margin-bottom: clamp(28px, 5vw, 48px);
+}
+
+.title h1 {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+.title h1 span:first-child {
+  font-size: clamp(64px, 14vw, 140px);
+  color: var(--banana);
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 7px 7px 0 var(--ink);
+  transform: rotate(-3deg);
+}
+
+.title h1 span:last-child {
+  margin-top: 6px;
+  font-size: clamp(30px, 6vw, 56px);
+  color: var(--ink);
+  background: var(--pink);
+  border: var(--line);
+  padding: 2px 18px 6px;
+  transform: rotate(2deg);
+  box-shadow: var(--pop);
+}
+
+.title p {
+  margin-top: 22px;
+  color: var(--white);
+  font-weight: 600;
+}
+
+/* ---------- 공통 버튼 ---------- */
+.btn {
+  border: var(--line);
+  background: var(--banana);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 10px 20px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+.btn:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn.big {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 24px;
+  padding: 12px 28px;
+  background: var(--pink);
+}
+.btn.ghost {
+  background: var(--white);
+}
+
+.hint {
+  font-size: 15px;
+  color: #333;
+}
+.hint.center {
+  text-align: center;
+  margin-top: 12px;
+}
+
+.error {
+  margin-top: 16px;
+  color: #c4001a;
+  font-weight: 700;
+}
+
+/* ---------- 흰 종이 패널 ---------- */
+.panel {
+  background: var(--white);
+  border: var(--line);
+  box-shadow: 10px 10px 0 var(--ink);
+  padding: clamp(20px, 4vw, 40px);
+}
+
+.panel-head {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.panel-head h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(32px, 5vw, 44px);
+  line-height: 1.1;
+}
+
+.panel-head p {
+  margin-top: 6px;
+  color: #333;
+}
+
+.panel-foot {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+
+.note {
+  text-align: center;
+  background: var(--banana);
+  border: var(--line);
+  padding: 8px 12px;
+  margin-bottom: 20px;
+  font-weight: 700;
+}
+
+/* ---------- 얼굴 넣는 칸 ---------- */
+.slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 3vw, 28px);
+}
+
+.slot {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  min-height: 330px;
+  align-content: start;
+}
+
+.slot-add {
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 170px;
+  border-radius: 50%;
+  border: 4px dashed var(--ink);
+  background: #f3f3f3;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font-weight: 800;
+}
+.slot-add:hover:not(:disabled) {
+  background: var(--banana);
+}
+.slot-add:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.plus {
+  font-family: var(--display);
+  font-size: 48px;
+  line-height: 1;
+}
+
+/* 머리통 색이 얼굴 둘레에 띠처럼 보입니다 */
+.slot-head {
+  width: 100%;
+  max-width: 170px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: var(--line);
+  box-shadow: var(--pop);
+  padding: 12px;
+}
+.slot-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: block;
+  background: #eee;
+}
+
+.slot-colors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  max-width: 190px;
+}
+.slot-colors legend {
+  width: 100%;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 4px;
+}
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  padding: 0;
+  cursor: pointer;
+}
+.swatch[aria-pressed="true"] {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.swatch.custom {
+  position: relative;
+  overflow: hidden;
+  background: conic-gradient(#ff5f5f, #ffe14a, #43d6a1, #5aa9ff, #c79bff, #ff5f5f);
+}
+.swatch.custom input {
+  position: absolute;
+  inset: -8px;
+  width: 40px;
+  height: 40px;
+  opacity: 0;
+  cursor: pointer;
+}
+.swatch.custom:focus-within {
+  outline: 4px solid var(--banana);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.slot-name {
+  width: 100%;
+  max-width: 170px;
+  text-align: center;
+  border: 0;
+  border-bottom: 3px solid var(--ink);
+  background: transparent;
+  font-weight: 800;
+  padding: 2px 4px;
+}
+.slot-name:focus-visible {
+  outline: none;
+  background: var(--banana);
+}
+
+.slot-actions {
+  display: flex;
+  gap: 6px;
+}
+.slot-actions button {
+  border: 2px solid var(--ink);
+  background: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.slot-actions button:hover {
+  background: var(--banana);
+}
+
+/* ---------- 얼굴 자르기 창 ---------- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 20;
+}
+
+.modal {
+  background: var(--white);
+  border: var(--line);
+  box-shadow: 10px 10px 0 var(--ink);
+  padding: 28px;
+  width: min(420px, 100%);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.modal h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.15;
+}
+
+.crop-view {
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+  border: var(--line);
+  background: #ddd;
+  cursor: grab;
+  touch-action: none;
+  max-width: 100%;
+}
+.crop-view:active {
+  cursor: grabbing;
+}
+.crop-view img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  font-weight: 700;
+}
+.zoom input {
+  flex: 1;
+  accent-color: var(--pink);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* ---------- 춤추는 무대 ---------- */
+.stage {
+  position: relative;
+  overflow: hidden;
+  background: #1d0a0a;
+  border: var(--line);
+  box-shadow: 10px 10px 0 var(--ink);
+  padding: 28px clamp(12px, 3vw, 28px) 32px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+
+.winner {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(44px, 9vw, 84px);
+  line-height: 1.05;
+  color: var(--white);
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 6px 6px 0 var(--ink);
+  transform: rotate(-2deg);
+}
+
+.move-name {
+  margin-top: 10px;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  padding: 2px 12px;
+  font-weight: 800;
+}
+
+.stage-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  font-weight: 700;
+  background: var(--white);
+  border: 3px solid var(--ink);
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pink);
+}
+
+/* ---------- 무대와 3D 대갈장군 ---------- */
+.theater {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 20px 0 22px;
+  border: var(--line);
+  box-shadow: var(--pop);
+  background: #2a0b0b url("/stage.jpg") center / cover no-repeat;
+  overflow: hidden;
+}
+/* 가운데만 밝게: 핀 조명이 비추는 느낌 */
+.theater::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 34% 70% at 50% 62%, rgba(255, 236, 190, 0.28), transparent 70%),
+    radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+  pointer-events: none;
+}
+.dancer3d {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.dancer3d canvas {
+  display: block;
+}
+.cast {
+  color: var(--white);
+  font-weight: 700;
+  margin: -8px 0 14px;
+}
+
+.row2d {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  height: 100%;
+}
+.row2d .dancer {
+  flex: 0 0 auto;
+  margin: 0 -60px;
+  transform: scale(0.45);
+  transform-origin: 50% 100%;
+}
+
+.theater .dancer {
+  margin-top: 10px;
+  transform: scale(0.8);
+  transform-origin: 50% 0;
+}
+
+/* ---------- 2D 대갈장군 (3D를 못 쓰는 브라우저용) ---------- */
+.dancer {
+  --beat: 0.51s;
+  --offset: 0s;
+  position: relative;
+  width: 280px;
+  height: 400px;
+  margin: 24px auto 16px;
+}
+
+.dancer-inner {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+
+.head {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 240px;
+  height: 240px;
+  margin-left: -120px;
+  border-radius: 50%;
+  border: 6px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
+  background: #eee;
+  overflow: hidden;
+  z-index: 2;
+  transform-origin: 50% 92%;
+}
+.head img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.body {
+  position: absolute;
+  left: 50%;
+  top: 214px;
+  width: 170px;
+  margin-left: -85px;
+  overflow: visible;
+}
+
+.body path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+.body .shirt {
+  fill: var(--shirt);
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+.body .collar {
+  fill: var(--white);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.body .button {
+  fill: var(--ink);
+}
+.body .shoe {
+  fill: var(--ink);
+}
+.body .hand {
+  fill: var(--skin);
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.body .arm,
+.body .leg {
+  transform-box: view-box;
+}
+.body .arm-l { transform-origin: 66px 42px; }
+.body .arm-r { transform-origin: 134px 42px; }
+.body .leg-l { transform-origin: 84px 120px; }
+.body .leg-r { transform-origin: 116px 120px; }
+
+.shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 170px;
+  height: 22px;
+  margin-left: -85px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.25);
+  z-index: -1;
+}
+
+/* 모든 춤 공통: 박자마다 통통 튀기 */
+.dancer .dancer-inner,
+.dancer .head,
+.dancer .arm,
+.dancer .leg,
+.dancer .shadow {
+  animation-delay: var(--offset);
+  animation-iteration-count: infinite;
+}
+.dancer .dancer-inner {
+  animation-name: bounce;
+  animation-duration: var(--beat);
+  animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+}
+.dancer .shadow {
+  animation-name: shadow;
+  animation-duration: var(--beat);
+}
+
+@keyframes bounce {
+  0% { transform: translateY(0) scale(1.06, 0.92); }
+  30% { transform: translateY(-34px) scale(0.97, 1.04); }
+  100% { transform: translateY(0) scale(1.06, 0.92); }
+}
+@keyframes shadow {
+  0%, 100% { transform: scaleX(1); }
+  30% { transform: scaleX(0.7); opacity: 0.6; }
+}
+
+/* 춤 1: 뽕짝 도리도리. 머리를 박자마다 좌우로 휙휙 */
+.move-0 .head {
+  animation-name: dori;
+  animation-duration: calc(var(--beat) * 2);
+  animation-timing-function: steps(1, end);
+}
+.move-0 .arm-l {
+  animation-name: arm-pump-l;
+  animation-duration: calc(var(--beat) * 2);
+}
+.move-0 .arm-r {
+  animation-name: arm-pump-r;
+  animation-duration: calc(var(--beat) * 2);
+}
+.move-0 .leg-l,
+.move-0 .leg-r {
+  animation-name: knees;
+  animation-duration: var(--beat);
+}
+
+@keyframes dori {
+  0% { transform: rotate(-16deg) translateX(-10px); }
+  50% { transform: rotate(16deg) translateX(10px); }
+}
+@keyframes arm-pump-l {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(72deg); }
+}
+@keyframes arm-pump-r {
+  0%, 100% { transform: rotate(-72deg); }
+  50% { transform: rotate(0deg); }
+}
+@keyframes knees {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-6deg); }
+}
+
+/* 춤 2: 팔 프로펠러. 팔이 빙글빙글, 다리는 번갈아 차기 */
+.move-1 .arm-l {
+  animation-name: propeller-l;
+  animation-duration: calc(var(--beat) * 2);
+  animation-timing-function: linear;
+}
+.move-1 .arm-r {
+  animation-name: propeller-r;
+  animation-duration: calc(var(--beat) * 2);
+  animation-timing-function: linear;
+}
+.move-1 .head {
+  animation-name: head-pop;
+  animation-duration: var(--beat);
+}
+.move-1 .leg-l {
+  animation-name: kick-l;
+  animation-duration: calc(var(--beat) * 2);
+}
+.move-1 .leg-r {
+  animation-name: kick-r;
+  animation-duration: calc(var(--beat) * 2);
+}
+
+@keyframes propeller-l {
+  to { transform: rotate(360deg); }
+}
+@keyframes propeller-r {
+  to { transform: rotate(-360deg); }
+}
+@keyframes head-pop {
+  0%, 100% { transform: scale(1) rotate(0); }
+  20% { transform: scale(1.12) rotate(-4deg); }
+}
+@keyframes kick-l {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(38deg); }
+}
+@keyframes kick-r {
+  0%, 50%, 100% { transform: rotate(0deg); }
+  75% { transform: rotate(-38deg); }
+}
+
+/* 춤 3: 게걸음 쿵짝. 옆으로 두 칸씩 왔다 갔다, 손은 브이 */
+.move-2 .dancer-inner {
+  animation-name: bounce, crab;
+  animation-duration: var(--beat), calc(var(--beat) * 4);
+  animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1), steps(1, end);
+}
+.move-2 .head {
+  animation-name: crab-tilt;
+  animation-duration: calc(var(--beat) * 4);
+  animation-timing-function: steps(1, end);
+}
+.move-2 .arm-l {
+  animation-name: v-l;
+  animation-duration: var(--beat);
+}
+.move-2 .arm-r {
+  animation-name: v-r;
+  animation-duration: var(--beat);
+}
+.move-2 .leg-l {
+  animation-name: splay-l;
+  animation-duration: var(--beat);
+}
+.move-2 .leg-r {
+  animation-name: splay-r;
+  animation-duration: var(--beat);
+}
+
+@keyframes crab {
+  0% { translate: -36px 0; }
+  25% { translate: 0 0; }
+  50% { translate: 36px 0; }
+  75% { translate: 0 0; }
+}
+@keyframes crab-tilt {
+  0% { transform: rotate(-22deg); }
+  25% { transform: rotate(0deg); }
+  50% { transform: rotate(22deg); }
+  75% { transform: rotate(0deg); }
+}
+@keyframes v-l {
+  0%, 100% { transform: rotate(78deg); }
+  50% { transform: rotate(50deg); }
+}
+@keyframes v-r {
+  0%, 100% { transform: rotate(-78deg); }
+  50% { transform: rotate(-50deg); }
+}
+@keyframes splay-l {
+  0%, 100% { transform: rotate(14deg); }
+  30% { transform: rotate(0deg); }
+}
+@keyframes splay-r {
+  0%, 100% { transform: rotate(-14deg); }
+  30% { transform: rotate(0deg); }
+}
+
+.dancer.paused * {
+  animation-play-state: paused !important;
+}
+
+/* ---------- 좁은 화면 ---------- */
+@media (max-width: 600px) {
+  .slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dancer {
+    transform: scale(0.82);
+    margin-block: 0 -40px;
+  }
+}
